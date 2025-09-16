@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>إعدادات kamal-ai</title>
+  <style> body{font-family:system-ui;direction:rtl;padding:20px;} label{display:block;margin-top:12px;} input{margin-top:4px;} </style>
+</head>
+<body>
+  <h2>⚙️ إعدادات كمال AI</h2>
+  <label>تفعيل الصوت:
+    <input type="checkbox" id="voiceEnabled">
+  </label>
+  <label>حدة الصوت (Pitch): <input type="number" id="pitch" step="0.1" min="0.5" max="2"></label>
+  <label>سرعة الصوت (Rate): <input type="number" id="rate" step="0.1" min="0.5" max="2"></label>
+  <button id="save">💾 حفظ</button>
+  <a href="index.html">⬅️ رجوع</a>
+<script>
+let voiceEnabled=document.getElementById("voiceEnabled");
+let pitch=document.getElementById("pitch");
+let rate=document.getElementById("rate");
+
+voiceEnabled.checked=JSON.parse(localStorage.getItem("voiceEnabled")||"true");
+pitch.value=localStorage.getItem("voicePitch")||"1.0";
+rate.value=localStorage.getItem("voiceRate")||"1.0";
+
+document.getElementById("save").onclick=()=>{
+  localStorage.setItem("voiceEnabled",voiceEnabled.checked);
+  localStorage.setItem("voicePitch",pitch.value);
+  localStorage.setItem("voiceRate",rate.value);
+  alert("تم الحفظ يا يسطا ✅");
+};
+</script>
+</body>
+</html>

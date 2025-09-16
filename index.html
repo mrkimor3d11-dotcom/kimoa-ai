@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>kamal-ai</title>
+  <style>
+    body { font-family: system-ui; direction: rtl; background:#f6f7fb; margin:0; padding:20px; }
+    .container{ max-width:880px; margin:auto; background:white; padding:16px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.1) }
+    .chat{ height:400px; overflow:auto; border:1px solid #eee; padding:12px; border-radius:8px; margin-top:12px; }
+    .msg{ margin:8px 0; }
+    .user{ text-align:right; }
+    .assistant{ text-align:left; color:#333; }
+    textarea{ width:100%; min-height:60px; margin-top:8px; }
+    button{ margin:6px 4px; padding:8px 12px; border:0; border-radius:8px; cursor:pointer; }
+    .primary{ background:#2b6ef6; color:#fff; }
+    .muted{ background:#eee; }
+    header{ display:flex; justify-content:space-between; align-items:center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h2>kamal ai</h2>
+      <a href="settings.html">⚙️ إعدادات</a>
+    </header>
+    <div id="chat" class="chat"></div>
+    <textarea id="input" placeholder="اكتب هنا يا يسطا..."></textarea>
+    <div>
+      <button id="send" class="primary">ابعت</button>
+      <button id="toggle-voice" class="muted">🔊 صوت: ON</button>
+      <button id="clear" class="muted">مسح</button>
+    </div>
+  </div>
+<script>
+let chatEl = document.getElementById('chat');
+let inputEl = document.getElementById('input');
+let sendBtn = document.getElementById('send');
+let toggleVoiceBtn = document.getElementById('toggle-voice');
+let clearBtn = document.getElementById('clear');
+
+let voiceEnabled = JSON.parse(localStorage.getItem("voiceEnabled")||"true");
+let pitch = parseFloat(localStorage.getItem("voicePitch")||"1.0");
+let rate = parseFloat(localStorage.getItem("voiceRate")||"1.0");
+updateVoiceBtn();
+
+function updateVoiceBtn(){ toggleVoiceBtn.innerText = "🔊 صوت: " + (voiceEnabled?"ON":"OFF"); }
+
+function append(role,text){
+  let div = document.createElement('div');
+  div.className = "msg "+role;
+  div.innerText = text;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+function speak(text){
+  if(!voiceEnabled) return;
+  if(!window.speechSynthesis) return;
+  let ut = new SpeechSynthesisUtterance(text);
+  ut.lang = "ar-EG"; ut.pitch = pitch; ut.rate = rate;
+  window.speechSynthesis.speak(ut);
+}
+async function sendMessage(txt){
+  append("user",txt);
+  append("assistant","... بفكر يا يسطا");
+  try{
+    let res = await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:txt})});
+    let data = await res.json();
+    let last = chatEl.querySelectorAll('.assistant'); last[last.length-1].innerText=data.reply;
+    speak(data.reply);
+  }catch(e){ append("assistant","حصل خطأ: "+e.message); }
+}
+sendBtn.onclick=()=>{ if(inputEl.value.trim()) {sendMessage(inputEl.value); inputEl.value="";} };
+toggleVoiceBtn.onclick=()=>{ voiceEnabled=!voiceEnabled; localStorage.setItem("voiceEnabled",voiceEnabled); updateVoiceBtn(); };
+clearBtn.onclick=()=>{ chatEl.innerHTML=""; };
+
+append("assistant","أنا كمال ai — عايز ايه يسطا؟");
+</script>
+</body>
+</html>
